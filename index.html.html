@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escola DHD — Diagnóstico Gratuito</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #112240;
+    --navy-light: #1a3355;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-pale: #f5e6c0;
+    --white: #ffffff;
+    --white-80: rgba(255,255,255,0.8);
+    --white-40: rgba(255,255,255,0.4);
+    --white-10: rgba(255,255,255,0.08);
+    --white-05: rgba(255,255,255,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG PATTERN */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,168,76,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 90% 90%, rgba(201,168,76,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ─── INTRO ─── */
+  .intro {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo::before, .logo::after {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .intro-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    opacity: 0.9;
+  }
+
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--white);
+    max-width: 640px;
+    margin-bottom: 20px;
+  }
+
+  .intro-title span {
+    color: var(--gold-light);
+  }
+
+  .intro-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--white-80);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 40px;
+  }
+
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 16px 36px;
+    border-radius: 2px;
+    border: none;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.35);
+  }
+
+  .btn-arrow { font-size: 18px; transition: transform .2s; }
+  .btn-gold:hover .btn-arrow { transform: translateX(4px); }
+
+  .intro-trust {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--white-40);
+    letter-spacing: 0.05em;
+  }
+
+  .intro-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--gold-light);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--white-40);
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── QUIZ ─── */
+  .quiz {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .quiz-header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--white-10);
+  }
+
+  .quiz-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .quiz-step {
+    font-size: 12px;
+    color: var(--white-40);
+    letter-spacing: 0.1em;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--white-10);
+    width: 100%;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .quiz-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .q-number {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.35;
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .q-opt {
+    padding: 16px 20px;
+    background: var(--white-05);
+    border: 1px solid var(--white-10);
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--white-80);
+    cursor: pointer;
+    transition: all .2s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    line-height: 1.4;
+  }
+
+  .q-opt-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--gold);
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+
+  .q-opt:hover {
+    background: rgba(201,168,76,0.08);
+    border-color: rgba(201,168,76,0.4);
+    color: var(--white);
+    transform: translateX(4px);
+  }
+
+  .q-opt:hover .q-opt-letter {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--gold);
+  }
+
+  .q-opt.selected {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold);
+    color: var(--white);
+  }
+
+  .q-opt.selected .q-opt-letter {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--gold);
+  }
+
+  /* ─── LANDING PAGE ─── */
+  .lp { background: var(--navy); }
+
+  .lp-hero {
+    padding: 64px 24px 56px;
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .lp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    letter-spacing: 0.05em;
+  }
+
+  .lp-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 42px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.25;
+    margin-bottom: 16px;
+  }
+
+  .lp-headline span { color: var(--gold-light); }
+
+  .lp-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--white-80);
+    line-height: 1.7;
+    max-width: 520px;
+    margin: 0 auto 40px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 680px;
+    margin: 0 auto 40px;
+    padding: 0 24px;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: rgba(201,168,76,0.2); }
+  .divider-text { font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
+
+  .skills-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+  }
+
+  .skill-card {
+    background: var(--navy-mid);
+    border: 1px solid var(--white-10);
+    border-radius: 2px;
+    padding: 24px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    transition: border-color .2s;
+  }
+
+  .skill-card:hover { border-color: rgba(201,168,76,0.3); }
+
+  .skill-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: rgba(201,168,76,0.2);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 40px;
+  }
+
+  .skill-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .skill-desc {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--white-80);
+    line-height: 1.6;
+  }
+
+  .skill-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-top: 10px;
+  }
+
+  .skill-card.coming {
+    border-style: dashed;
+    opacity: 0.6;
+  }
+
+  /* PROOF */
+  .proof-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .proof-item {
+    background: var(--navy-mid);
+    border: 1px solid var(--white-10);
+    border-radius: 2px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .proof-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--gold-light);
+  }
+
+  .proof-label {
+    font-size: 11px;
+    color: var(--white-40);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* PRICE */
+  .price-section {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+  }
+
+  .price-box {
+    background: var(--navy-mid);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 2px;
+    padding: 36px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .price-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .price-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .price-old {
+    font-size: 14px;
+    color: var(--white-40);
+    text-decoration: line-through;
+    margin-bottom: 4px;
+  }
+
+  .price-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .price-main span {
+    font-size: 24px;
+    color: var(--gold-light);
+  }
+
+  .price-sub {
+    font-size: 12px;
+    color: var(--white-40);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .btn-cta {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 18px;
+    border-radius: 2px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  .btn-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.4);
+  }
+
+  .guarantee {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--white-05);
+    border: 1px solid var(--white-10);
+    border-radius: 2px;
+    text-align: left;
+  }
+
+  .guarantee-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+
+  .guarantee-text {
+    font-size: 12px;
+    color: var(--white-40);
+    line-height: 1.6;
+  }
+
+  .guarantee-text strong { color: var(--white-80); }
+
+  /* FAQ */
+  .faq-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--white-10);
+    padding: 20px 0;
+    cursor: pointer;
+  }
+
+  .faq-q {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white-80);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .faq-icon {
+    color: var(--gold);
+    font-size: 20px;
+    flex-shrink: 0;
+    transition: transform .3s;
+    line-height: 1;
+  }
+
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+  .faq-a {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--white-40);
+    line-height: 1.7;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease, margin-top .3s;
+  }
+
+  .faq-item.open .faq-a {
+    max-height: 200px;
+    margin-top: 12px;
+  }
+
+  /* FOOTER */
+  .lp-footer {
+    border-top: 1px solid var(--white-10);
+    padding: 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--white-40);
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .screen.active .intro,
+  .screen.active .quiz-body,
+  .screen.active .lp-hero {
+    animation: fadeUp .5s ease both;
+  }
+
+  @media (max-width: 480px) {
+    .intro-stats { gap: 24px; }
+    .proof-section { grid-template-columns: 1fr; }
+    .price-main { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ INTRO ══════════════ -->
+<div class="screen active" id="screen-intro">
+  <div class="intro">
+    <div class="logo">Escola DHD</div>
+    <div class="intro-eyebrow">Diagnóstico gratuito</div>
+    <h1 class="intro-title">
+      Você está a uma habilidade de <span>mudar sua renda</span>
+    </h1>
+    <p class="intro-sub">
+      Responda 6 perguntas rápidas e descubra qual habilidade digital é certa pra você começar a ganhar dinheiro ainda esse mês.
+    </p>
+    <button class="btn-gold" onclick="startQuiz()">
+      Fazer o diagnóstico gratuito
+      <span class="btn-arrow">→</span>
+    </button>
+    <p class="intro-trust">Leva menos de 2 minutos &nbsp;•&nbsp; 100% gratuito</p>
+    <div class="intro-stats">
+      <div>
+        <div class="stat-num">2+</div>
+        <div class="stat-label">Habilidades que pagam</div>
+      </div>
+      <div>
+        <div class="stat-num">30d</div>
+        <div class="stat-label">Pra 1º resultado</div>
+      </div>
+      <div>
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Acesso vitalício</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ QUIZ ══════════════ -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz">
+    <div class="quiz-header">
+      <div class="quiz-logo">DHD</div>
+      <div class="quiz-step" id="quiz-step">1 de 6</div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress" style="width:0%"></div>
+    </div>
+    <div class="quiz-body">
+      <div class="q-number" id="q-number">Pergunta 1 de 6</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-options" id="q-options"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LANDING PAGE ══════════════ -->
+<div class="screen" id="screen-lp">
+  <div class="lp">
+
+    <div class="lp-hero">
+      <div class="lp-badge">✓ Diagnóstico concluído</div>
+      <h2 class="lp-headline">
+        Você tem o perfil certo pra <span>ganhar dinheiro no digital</span>
+      </h2>
+      <p class="lp-sub">
+        Com base nas suas respostas, identificamos que você está pronto pra aprender habilidades digitais reais — e gerar sua primeira renda extra em até 30 dias.
+      </p>
+      <button class="btn-gold" onclick="scrollToPrice()">
+        Quero entrar na Escola DHD
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-text">O que você vai aprender</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="skills-section">
+      <div class="skill-card">
+        <div class="skill-num">01</div>
+        <div>
+          <div class="skill-title">Gestão de Tráfego pra Negócio Local</div>
+          <div class="skill-desc">Aprenda a criar e gerenciar anúncios no Meta Ads pra empresas da sua região. Comece a cobrar de R$1.500 a R$3.000 por cliente e construa sua carteira do zero — sem precisar ter experiência anterior.</div>
+          <div class="skill-tag">Serviço recorrente</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-num">02</div>
+        <div>
+          <div class="skill-title">Renda Extra com IA — Venda Fotos Geradas por Inteligência Artificial</div>
+          <div class="skill-desc">Use IA pra criar imagens profissionais e venda em plataformas digitais. Sem câmera, sem estúdio, sem experiência. Uma habilidade que você aprende uma vez e monetiza pra sempre.</div>
+          <div class="skill-tag">Produto digital</div>
+        </div>
+      </div>
+      <div class="skill-card coming">
+        <div class="skill-num">+</div>
+        <div>
+          <div class="skill-title">Novas habilidades chegando em breve</div>
+          <div class="skill-desc">Quem entrar agora tem acesso vitalício e recebe todas as habilidades futuras sem pagar nada a mais. O preço aumenta a cada novo módulo adicionado.</div>
+          <div class="skill-tag">Acesso vitalício</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-text">Por que funciona</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="proof-section">
+      <div class="proof-item">
+        <div class="proof-num">2+</div>
+        <div class="proof-label">Habilidades que geram renda real</div>
+      </div>
+      <div class="proof-item">
+        <div class="proof-num">30d</div>
+        <div class="proof-label">Pra conquistar o primeiro resultado</div>
+      </div>
+      <div class="proof-item">
+        <div class="proof-num">∞</div>
+        <div class="proof-label">Acesso vitalício + habilidades futuras</div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-text">Sua oferta</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="price-section" id="price">
+      <div class="price-box">
+        <div class="price-eyebrow">Acesso completo à Escola DHD</div>
+        <div class="price-old">De R$297</div>
+        <div class="price-main"><span>R$</span>127</div>
+        <div class="price-sub">Pagamento único &nbsp;•&nbsp; Acesso vitalício<br>Todas as habilidades futuras incluídas</div>
+        <button class="btn-cta" onclick="window.open('https://kiwify.com.br', '_blank')">
+          Quero entrar na Escola DHD agora →
+        </button>
+        <div class="guarantee">
+          <div class="guarantee-icon">🛡️</div>
+          <div class="guarantee-text">
+            <strong>Garantia incondicional de 7 dias.</strong> Se você entrar, assistir o conteúdo e achar que não vale o investimento, devolvemos 100% do seu dinheiro. Sem burocracia, sem pergunta.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-text">Perguntas frequentes</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="faq-section">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Preciso ter experiência pra entrar? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Não. O DHD foi criado pra quem está começando do zero no digital. Todo o conteúdo é explicado do básico ao avançado, com linguagem simples e prática.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Como funciona o acesso vitalício? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Você paga uma vez e acessa para sempre — incluindo todas as novas habilidades que forem adicionadas ao longo do tempo. Sem mensalidade, sem renovação. O preço do curso aumenta a cada novo módulo adicionado.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Em quanto tempo começo a ganhar dinheiro? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Depende do seu esforço, mas o caminho mais rápido é a gestão de tráfego — com dedicação, é possível fechar o primeiro cliente em até 30 dias após concluir o módulo.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Onde o conteúdo fica disponível? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Todo o conteúdo fica na plataforma Kiwify. Você acessa pelo celular ou computador, no seu ritmo, quando quiser.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">E se eu não gostar? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Você tem 7 dias de garantia total. Se não ficar satisfeito por qualquer motivo, devolvemos 100% do valor pago. Sem burocracia e sem perguntas.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Já tenho emprego. Consigo aplicar mesmo assim? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Sim. O curso foi feito pra quem tem pouco tempo disponível. Com 1 hora por dia você consegue aprender e começar a aplicar as habilidades sem precisar largar o emprego.</div>
+      </div>
+    </div>
+
+    <div style="text-align:center; padding: 0 24px 48px;">
+      <button class="btn-gold" onclick="window.open('https://kiwify.com.br', '_blank')">
+        Quero entrar na Escola DHD
+        <span class="btn-arrow">→</span>
+      </button>
+      <p style="margin-top:12px; font-size:12px; color: rgba(255,255,255,0.3);">Garantia de 7 dias &nbsp;•&nbsp; Acesso vitalício &nbsp;•&nbsp; Pagamento único</p>
+    </div>
+
+    <div class="lp-footer">
+      © 2025 Escola DHD — Todos os direitos reservados
+    </div>
+
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Como está sua situação financeira hoje?",
+    options: [
+      "Tenho emprego fixo mas quero uma renda extra",
+      "Estou desempregado e preciso de renda urgente",
+      "Já trabalho por conta própria mas quero ganhar mais",
+      "Tenho um negócio e quero aprender o digital"
+    ]
+  },
+  {
+    text: "Você já tentou ganhar dinheiro na internet antes?",
+    options: [
+      "Nunca tentei, não sei por onde começar",
+      "Já tentei mas não consegui resultado",
+      "Faço algumas coisas mas ainda é inconsistente",
+      "Já ganho, quero escalar"
+    ]
+  },
+  {
+    text: "Quanto tempo você tem disponível por dia pra aprender e aplicar?",
+    options: [
+      "Menos de 1 hora por dia",
+      "Entre 1 e 2 horas por dia",
+      "Entre 2 e 4 horas por dia",
+      "Tenho bastante tempo disponível"
+    ]
+  },
+  {
+    text: "O que te impede de ganhar dinheiro no digital hoje?",
+    options: [
+      "Não sei qual área escolher",
+      "Tenho medo de investir e não ter retorno",
+      "Nunca ninguém me ensinou de forma prática",
+      "Já sei o que quero, só preciso de um método"
+    ]
+  },
+  {
+    text: "Quanto você quer ganhar de renda extra por mês?",
+    options: [
+      "R$1.000 a R$2.000 pra complementar o salário",
+      "R$3.000 a R$5.000 pra ter mais liberdade",
+      "R$5.000 a R$10.000 pra viver disso",
+      "Acima de R$10.000 — quero escalar de verdade"
+    ]
+  },
+  {
+    text: "O que é mais importante pra você numa formação?",
+    options: [
+      "Ser prático e direto — sem enrolação",
+      "Ter suporte e comunidade de alunos",
+      "Poder aprender no meu ritmo e horário",
+      "Ter garantia de que vou ter resultado"
+    ]
+  }
+];
+
+let current = 0;
+const letters = ['A', 'B', 'C', 'D'];
+
+function startQuiz() {
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-number').textContent = `Pergunta ${current + 1} de ${questions.length}`;
+  document.getElementById('quiz-step').textContent = `${current + 1} de ${questions.length}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('progress').style.width = `${(current / questions.length) * 100}%`;
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-opt';
+    div.innerHTML = `<span class="q-opt-letter">${letters[i]}</span>${opt}`;
+    div.onclick = () => selectOption(div);
+    opts.appendChild(div);
+  });
+}
+
+function selectOption(el) {
+  document.querySelectorAll('.q-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  setTimeout(() => {
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      showLP();
+    }
+  }, 380);
+}
+
+function showLP() {
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-lp').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function scrollToPrice() {
+  document.getElementById('price').scrollIntoView({ behavior: 'smooth' });
+}
+
+function toggleFaq(el) {
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>
